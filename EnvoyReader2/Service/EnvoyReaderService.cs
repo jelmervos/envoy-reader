@@ -8,31 +8,40 @@ internal class EnvoyReaderService : BackgroundService
     private readonly IOptions<ServiceSettings> serviceSettings;
     private readonly IAggregator aggregator;
     private readonly IHealthcheckWriter healthcheckWriter;
+    private readonly IClock clock;
 
     public EnvoyReaderService(ILogger<EnvoyReaderService> logger, IOptions<ServiceSettings> serviceSettings, IAggregator aggregator,
-        IHealthcheckWriter healthcheckWriter)
+        IHealthcheckWriter healthcheckWriter, IClock clock)
     {
         this.logger = logger;
         this.serviceSettings = serviceSettings;
         this.aggregator = aggregator;
         this.healthcheckWriter = healthcheckWriter;
+        this.clock = clock;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await healthcheckWriter.Healthy();
 
-        var minutes = Math.Max(serviceSettings.Value.AggregatorIntervalInMinutes, 2);
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(minutes));
+        var defaultDelay = TimeSpan.FromMinutes(Math.Max(serviceSettings.Value.AggregatorIntervalInMinutes, 2));
 
         try
         {
-            await RunAggregatorSafely(stoppingToken);
-
-            logger.LogInformation("Waiting {AggregatorInterval} minute(s) before next aggregator run", timer.Period.TotalMinutes);
-            while (await timer.WaitForNextTickAsync(stoppingToken))
+            while (!stoppingToken.IsCancellationRequested)
             {
-                await RunAggregatorSafely(stoppingToken);
+                var result = await RunAggregatorSafely(stoppingToken);
+                var now = clock.Now;
+                var nextCheck = result?.NextCheck;
+                var delay = defaultDelay;
+                if (nextCheck != null && nextCheck.Value > now)
+                {
+                    delay = now - nextCheck.Value;
+                    if (delay < defaultDelay)
+                        delay = defaultDelay;
+                }
+                logger.LogInformation("Wait {delay} for next aggregator run", delay);
+                await Task.Delay(delay, stoppingToken);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -41,21 +50,22 @@ internal class EnvoyReaderService : BackgroundService
         }
     }
 
-    private async Task RunAggregatorSafely(CancellationToken stoppingToken)
+    private async Task<AggregateResult?> RunAggregatorSafely(CancellationToken stoppingToken)
     {
         try
         {
-            await aggregator.Aggregate(stoppingToken);
+            var result = await aggregator.Aggregate(stoppingToken);
             await healthcheckWriter.Healthy();
+            return result;
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Ignore cancellation
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Aggregator exception");
             healthcheckWriter.Unhealthy();
         }
+        return null;
     }
 }

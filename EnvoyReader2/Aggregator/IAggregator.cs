@@ -1,4 +1,4 @@
 ﻿internal interface IAggregator
 {
-    Task Aggregate(CancellationToken cancellationToken = default);
+    Task<AggregateResult> Aggregate(CancellationToken cancellationToken = default);
 }

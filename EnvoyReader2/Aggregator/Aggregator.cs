@@ -18,17 +18,16 @@ internal class Aggregator : IAggregator
         this.clock = clock;
     }
 
-    public async Task Aggregate(CancellationToken cancellationToken = default)
+    public async Task<AggregateResult> Aggregate(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Start at {Now}", clock.Now);
         var stopwatch = Stopwatch.StartNew();
 
-        if (sunriseSunset.Usable && !sunriseSunset.IsThereLightOutside())
+        if (sunriseSunset.Usable && !sunriseSunset.IsThereLightOutside(out var nextSunrise))
         {
             logger.LogInformation("It is dark outside");
-            return;
+            return new AggregateResult(nextSunrise);
         }
-
 
         var netFreqTask = readers.ReadNetFrequency(cancellationToken);
         var inverterData = await readers.ReadInverterData(cancellationToken);
@@ -36,7 +35,7 @@ internal class Aggregator : IAggregator
         if (inverterData == null)
         {
             logger.LogInformation("No inverter data to write");
-            return;
+            return new AggregateResult();
         }
 
         var netFreq = await netFreqTask;
@@ -44,6 +43,9 @@ internal class Aggregator : IAggregator
 
         stopwatch.Stop();
         logger.LogInformation("All finished at {Now} in {Elapsed}", clock.Now, stopwatch.Elapsed);
+
+        return new AggregateResult();
+
     }
 
     private async Task WriteOutput(InverterData inverterData, float? netFrequency, CancellationToken cancellationToken)

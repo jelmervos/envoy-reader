@@ -1,5 +1,5 @@
 ﻿internal interface ISunriseSunset
 {
-    bool IsThereLightOutside();
+    bool IsThereLightOutside(out DateTimeOffset nextSunrise);
     bool Usable { get; }
 }

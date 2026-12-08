@@ -14,7 +14,7 @@ internal class SunriseSunset : ISunriseSunset
         this.location = location.Value;
     }
 
-    public bool IsThereLightOutside()
+    public bool IsThereLightOutside(out DateTimeOffset nextSunrise)
     {
         if (!Usable)
         {
@@ -30,6 +30,8 @@ internal class SunriseSunset : ISunriseSunset
 
         logger.LogInformation("Lat: {Latitude}, Long: {Longitude}, Now: {Now}, Rise: {Sunrise}, Set: {Sunset}",
             location.Latitude, location.Longitude, now, sunrise, sunset);
+
+        nextSunrise = sunrise;
 
         if ((now > sunrise) && (now < sunset))
         {
