@@ -36,12 +36,12 @@ internal class EnvoyReaderService : BackgroundService
                 var delay = defaultDelay;
                 if (nextCheck != null && nextCheck.Value > now)
                 {
-                    delay = now - nextCheck.Value;
+                    delay = nextCheck.Value - now;
                     if (delay < defaultDelay)
                         delay = defaultDelay;
                 }
                 logger.LogInformation("Wait {delay} for next aggregator run", delay);
-                await Task.Delay(delay, stoppingToken);
+                await clock.Delay(delay, stoppingToken);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

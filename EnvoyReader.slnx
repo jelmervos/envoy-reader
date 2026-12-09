@@ -8,4 +8,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="EnvoyReader2/EnvoyReader2.csproj" />
+  <Project Path="UnitTests/UnitTests.csproj" Id="b1587ad0-0519-4186-9797-3fd225b431be" />
 </Solution>
