@@ -40,7 +40,7 @@ internal class EnvoyReaderService : BackgroundService
                     if (delay < defaultDelay)
                         delay = defaultDelay;
                 }
-                logger.LogInformation("Wait {delay} for next aggregator run", delay);
+                logger.LogInformation("Wait {delay} for next aggregator run: {next}", delay, now + delay);
                 await clock.Delay(delay, stoppingToken);
             }
         }

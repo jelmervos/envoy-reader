@@ -31,7 +31,23 @@ internal class SunriseSunset : ISunriseSunset
         logger.LogInformation("Lat: {Latitude}, Long: {Longitude}, Now: {Now}, Rise: {Sunrise}, Set: {Sunset}",
             location.Latitude, location.Longitude, now, sunrise, sunset);
 
-        nextSunrise = sunrise;
+        var nextSunriseDate = now >= sunrise
+            ? now.Date.AddDays(1)
+            : now.Date;
+
+        Sunriset.CivilTwilight(
+            nextSunriseDate.Year,
+            nextSunriseDate.Month,
+            nextSunriseDate.Day,
+            location.Latitude,
+            location.Longitude,
+            out double nextTsunrise,
+            out _);
+
+        nextSunrise = new DateTimeOffset(
+            DateOnly.FromDateTime(nextSunriseDate),
+            TimeOnly.FromTimeSpan(TimeSpan.FromHours(nextTsunrise)),
+            TimeSpan.Zero).ToLocalTime();
 
         if ((now > sunrise) && (now < sunset))
         {
