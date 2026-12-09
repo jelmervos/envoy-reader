@@ -1,5 +1,5 @@
 ﻿# syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble-aot AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute-aot AS build
 WORKDIR /source
 
 RUN apt-get update && apt-get install -y tzdata
@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.nuget \
 
 RUN mkdir -p /app/data && chown -R $APP_UID:$APP_UID /app/data
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0-resolute-chiseled
 WORKDIR /app
 
 COPY --from=build /usr/share/zoneinfo /usr/share/zoneinfo
