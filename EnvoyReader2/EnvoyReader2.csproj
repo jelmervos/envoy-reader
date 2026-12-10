@@ -13,13 +13,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.1" />
 		<PackageReference Include="NEnvoy" Version="*" />
-		<PackageReference Include="Refit" Version="17.1.0" />
-		<PackageReference Include="Refit.HttpClientFactory" Version="17.1.0" />
-		<PackageReference Include="Refit.Newtonsoft.Json" Version="17.1.0" />
-		<PackageReference Include="System.CommandLine" Version="3.0.0" />
+		<PackageReference Include="Refit" Version="18.1.0" />
+		<PackageReference Include="Refit.HttpClientFactory" Version="18.1.0" />
+		<PackageReference Include="Refit.Newtonsoft.Json" Version="18.1.0" />
+		<PackageReference Include="System.CommandLine" Version="3.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
