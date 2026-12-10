@@ -29,9 +29,11 @@ internal class Aggregator : IAggregator
             return new AggregateResult(nextSunrise);
         }
 
-        var netFreqTask = readers.ReadNetFrequency(cancellationToken);
-        var inverterData = await readers.ReadInverterData(cancellationToken);
+        var netFreqTask = ReadNetFrequencySafely(cancellationToken);
+        var inverterDataTask = ReadInverterData(cancellationToken);
+        await Task.WhenAll(inverterDataTask, netFreqTask);
 
+        var inverterData = await inverterDataTask;
         if (inverterData == null)
         {
             logger.LogInformation("No inverter data to write");
@@ -45,7 +47,26 @@ internal class Aggregator : IAggregator
         logger.LogInformation("All finished at {Now} in {Elapsed}", clock.Now, stopwatch.Elapsed);
 
         return new AggregateResult();
+    }
 
+    private async Task<InverterData?> ReadInverterData(CancellationToken cancellationToken) =>
+        await readers.ReadInverterData(cancellationToken);
+
+    private async Task<float?> ReadNetFrequencySafely(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await readers.ReadNetFrequency(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not read net frequency; continuing without it");
+            return null;
+        }
     }
 
     private async Task WriteOutput(InverterData inverterData, float? netFrequency, CancellationToken cancellationToken)
