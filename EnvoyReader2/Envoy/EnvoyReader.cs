@@ -60,7 +60,7 @@ internal sealed class EnvoyReader : IInverterDataReader
         {
             deviceStatus = await client.GetDeviceStatusAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogError(ex, "Could not retrieve device status");
             return inverterData;

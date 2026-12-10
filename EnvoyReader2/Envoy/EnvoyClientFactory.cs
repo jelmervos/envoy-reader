@@ -6,6 +6,11 @@ using System.Net;
 
 internal class EnvoyClientFactory : IEnvoyClientFactory
 {
+    private static readonly EnvoyClientOptions clientOptions = new()
+    {
+        ConfigureHttpClient = httpClient => httpClient.Timeout = TimeSpan.FromSeconds(60)
+    };
+
     private readonly ILogger<EnvoyClientFactory> logger;
     private readonly IOptions<EnvoyClientSettings> settings;
 
@@ -33,7 +38,7 @@ internal class EnvoyClientFactory : IEnvoyClientFactory
         {
             logger.LogInformation("Use token from file");
             var token = await File.ReadAllTextAsync(tokenFile, cancellationToken).ConfigureAwait(false);
-            client = EnvoyClient.FromToken(token, connectionInfo);
+            client = EnvoyClient.FromToken(token, connectionInfo, clientOptions);
             try
             {
                 var info = await client.GetHomeAsync(cancellationToken).ConfigureAwait(false);
@@ -49,7 +54,7 @@ internal class EnvoyClientFactory : IEnvoyClientFactory
         }
 
         logger.LogInformation("Use login");
-        client = await EnvoyClient.FromLoginAsync(connectionInfo, cancellationToken).ConfigureAwait(false);
+        client = await EnvoyClient.FromLoginAsync(connectionInfo, clientOptions, cancellationToken).ConfigureAwait(false);
         var tokenFileDirectory = Path.GetDirectoryName(tokenFile);
         if (!string.IsNullOrEmpty(tokenFileDirectory))
         {
