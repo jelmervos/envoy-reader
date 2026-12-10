@@ -38,6 +38,7 @@ internal static class HomeAssistantServiceExtensions
         {
             var homeAssistantSettings = provider.GetRequiredService<IOptions<HomeAssistantSettings>>();
             client.BaseAddress = new Uri(homeAssistantSettings.Value.Address);
+            client.Timeout = TimeSpan.FromSeconds(10);
         });
 
         return services;
