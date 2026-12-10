@@ -57,5 +57,6 @@ internal class SunriseSunset : ISunriseSunset
         return false;
     }
 
-    public bool Usable => location.Latitude > 0 && location.Longitude > 0;
+    public bool Usable => location.Latitude >= -90 && location.Latitude <= 90
+        && location.Longitude >= -180 && location.Longitude <= 180;
 }
