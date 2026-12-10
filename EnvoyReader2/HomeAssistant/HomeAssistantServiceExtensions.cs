@@ -26,13 +26,19 @@ internal static class HomeAssistantServiceExtensions
 
     public static IServiceCollection AddHomeAssistantApi(this IServiceCollection services)
     {
-        var provider = services.BuildServiceProvider();
-        var homeAssistantSettings = provider.GetRequiredService<IOptions<HomeAssistantSettings>>();
-        services.AddRefitGeneratedClient<IHomeAssistantApi>(new RefitSettings
+        services.AddRefitGeneratedClient<IHomeAssistantApi>(provider =>
         {
-            ContentSerializer = GetContentSerializer(),
-            AuthorizationHeaderValueGetter = (request, cancelToken) => ValueTask.FromResult(homeAssistantSettings.Value.Token)
-        }).ConfigureHttpClient(c => c.BaseAddress = new Uri(homeAssistantSettings.Value.Address));
+            var homeAssistantSettings = provider.GetRequiredService<IOptions<HomeAssistantSettings>>();
+            return new RefitSettings
+            {
+                ContentSerializer = GetContentSerializer(),
+                AuthorizationHeaderValueGetter = (request, cancelToken) => ValueTask.FromResult(homeAssistantSettings.Value.Token)
+            };
+        }).ConfigureHttpClient((provider, client) =>
+        {
+            var homeAssistantSettings = provider.GetRequiredService<IOptions<HomeAssistantSettings>>();
+            client.BaseAddress = new Uri(homeAssistantSettings.Value.Address);
+        });
 
         return services;
     }
