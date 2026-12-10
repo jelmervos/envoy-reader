@@ -3,12 +3,23 @@ using Microsoft.Extensions.Options;
 using Refit;
 using System.Text.Json;
 
+[OptionsValidator]
+internal partial class ValidateHomeAssistantSettings : IValidateOptions<HomeAssistantSettings>
+{
+}
+
 internal static class HomeAssistantServiceExtensions
 {
     public static IServiceCollection AddHomeAssistantOptions(this IServiceCollection services)
     {
         services.AddOptions<HomeAssistantSettings>()
-                .BindConfiguration(ConfigSections.HomeAssistant);
+                .BindConfiguration(ConfigSections.HomeAssistant)
+                .Validate(settings =>
+                    Uri.TryCreate(settings.Address, UriKind.Absolute, out var address)
+                    && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps),
+                    "HomeAssistant:Address must be an absolute HTTP or HTTPS URL.")
+                .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<HomeAssistantSettings>, ValidateHomeAssistantSettings>();
 
         return services;
     }

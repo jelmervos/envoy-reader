@@ -22,7 +22,7 @@ internal class SunriseSunset : ISunriseSunset
         }
 
         var now = clock.Now;
-        Sunriset.CivilTwilight(now.Year, now.Month, now.Day, location.Latitude, location.Longitude,
+        Sunriset.CivilTwilight(now.Year, now.Month, now.Day, location.Latitude!.Value, location.Longitude!.Value,
             out double tsunrise, out double tsunset);
 
         var sunrise = new DateTimeOffset(DateOnly.FromDateTime(now.Date), TimeOnly.FromTimeSpan(TimeSpan.FromHours(tsunrise)), TimeSpan.Zero).ToLocalTime();
@@ -39,8 +39,8 @@ internal class SunriseSunset : ISunriseSunset
             nextSunriseDate.Year,
             nextSunriseDate.Month,
             nextSunriseDate.Day,
-            location.Latitude,
-            location.Longitude,
+            location.Latitude!.Value,
+            location.Longitude!.Value,
             out double nextTsunrise,
             out _);
 
@@ -57,6 +57,6 @@ internal class SunriseSunset : ISunriseSunset
         return false;
     }
 
-    public bool Usable => location.Latitude >= -90 && location.Latitude <= 90
-        && location.Longitude >= -180 && location.Longitude <= 180;
+    public bool Usable => location.Latitude is >= -90 and <= 90
+        && location.Longitude is >= -180 and <= 180;
 }

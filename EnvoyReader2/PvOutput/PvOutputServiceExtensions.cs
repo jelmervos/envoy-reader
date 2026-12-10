@@ -13,7 +13,8 @@ internal static class PvOutputServiceExtensions
     public static IServiceCollection AddPvOutputOptions(this IServiceCollection services)
     {
         services.AddOptions<PvOutputSettings>()
-                .BindConfiguration(ConfigSections.PvOutput);
+                .BindConfiguration(ConfigSections.PvOutput)
+                .ValidateOnStart();
         services.AddSingleton<IValidateOptions<PvOutputSettings>, ValidatePvOutputSettings>();
 
         return services;
