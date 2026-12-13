@@ -9,6 +9,8 @@ internal static class HealthcheckServiceConfigurator
         {
             services
                 .AddHealthcheckOptions()
+                .AddSunriseSunsetOptions()
+                .AddSingleton<ISunriseSunset, SunriseSunset>()
                 .AddHostedService<HealthcheckService>();
         });
     }
