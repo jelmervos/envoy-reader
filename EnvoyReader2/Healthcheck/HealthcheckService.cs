@@ -9,17 +9,17 @@ internal class HealthcheckService : BackgroundService
     private readonly IOptions<HealthcheckSettings> settings;
     private readonly IClock clock;
     private readonly ISunriseSunset sunriseSunset;
-    private readonly IFileSystem fileIO;
+    private readonly IFileSystem fileSystem;
 
     public HealthcheckService(IHostApplicationLifetime lifetime, ILogger<HealthcheckService> logger, IOptions<HealthcheckSettings> settings,
-        IClock clock, ISunriseSunset sunriseSunset, IFileSystem fileIO)
+        IClock clock, ISunriseSunset sunriseSunset, IFileSystem fileSystem)
     {
         this.lifetime = lifetime;
         this.logger = logger;
         this.settings = settings;
         this.clock = clock;
         this.sunriseSunset = sunriseSunset;
-        this.fileIO = fileIO;
+        this.fileSystem = fileSystem;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -52,7 +52,7 @@ internal class HealthcheckService : BackgroundService
 
         var isDark = sunriseSunset.Usable && !sunriseSunset.IsThereLightOutside();
 
-        if (!fileIO.FileExists(healthCheckFile))
+        if (!fileSystem.FileExists(healthCheckFile))
         {
             if (isDark)
             {
@@ -65,7 +65,7 @@ internal class HealthcheckService : BackgroundService
         }
 
         logger.LogInformation("Checking health check file: {HealthCheckFile}", healthCheckFile);
-        var lastWriteTimeUtc = fileIO.LastWriteTimeUtc(healthCheckFile);
+        var lastWriteTimeUtc = fileSystem.LastWriteTimeUtc(healthCheckFile);
 
         if (isDark)
         {
