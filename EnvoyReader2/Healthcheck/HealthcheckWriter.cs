@@ -6,12 +6,15 @@ internal class HealthcheckWriter : IHealthcheckWriter
     private readonly IOptions<HealthcheckSettings> settings;
     private readonly ILogger logger;
     private readonly IClock clock;
+    private readonly IFileIO fileIO;
 
-    public HealthcheckWriter(IOptions<HealthcheckSettings> settings, ILogger<HealthcheckWriter> logger, IClock clock)
+    public HealthcheckWriter(IOptions<HealthcheckSettings> settings, ILogger<HealthcheckWriter> logger, IClock clock,
+        IFileIO fileIO)
     {
         this.settings = settings;
         this.logger = logger;
         this.clock = clock;
+        this.fileIO = fileIO;
     }
 
     public async Task Healthy()
@@ -24,7 +27,7 @@ internal class HealthcheckWriter : IHealthcheckWriter
 
         try
         {
-            await File.WriteAllTextAsync(file, clock.Now.ToString("o"));
+            await fileIO.WriteAllTextAsync(file, clock.Now.ToString("o"));
         }
         catch (Exception ex)
         {
@@ -44,7 +47,7 @@ internal class HealthcheckWriter : IHealthcheckWriter
 
         try
         {
-            File.Delete(file);
+            fileIO.DeleteFile(file);
         }
         catch (Exception ex)
         {
