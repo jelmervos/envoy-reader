@@ -23,7 +23,7 @@ var hostBuilder = Host.CreateDefaultBuilder(args)
     {
         //Default service configuration for all application services
         services.AddLogging(builder => builder.AddConsole())
-            .AddSingleton<IFileIO, FileIO>()
+            .AddSingleton<IFileSystem, FileSystem>()
             .AddSingleton<IClock, Clock>();
     });
 

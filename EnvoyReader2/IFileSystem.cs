@@ -1,4 +1,4 @@
-﻿internal interface IFileIO
+﻿internal interface IFileSystem
 {
     void DeleteFile(string path);
     bool FileExists(string path);

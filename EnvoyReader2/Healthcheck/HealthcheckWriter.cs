@@ -6,10 +6,10 @@ internal class HealthcheckWriter : IHealthcheckWriter
     private readonly IOptions<HealthcheckSettings> settings;
     private readonly ILogger logger;
     private readonly IClock clock;
-    private readonly IFileIO fileIO;
+    private readonly IFileSystem fileIO;
 
     public HealthcheckWriter(IOptions<HealthcheckSettings> settings, ILogger<HealthcheckWriter> logger, IClock clock,
-        IFileIO fileIO)
+        IFileSystem fileIO)
     {
         this.settings = settings;
         this.logger = logger;

@@ -9,10 +9,10 @@ internal class HealthcheckService : BackgroundService
     private readonly IOptions<HealthcheckSettings> settings;
     private readonly IClock clock;
     private readonly ISunriseSunset sunriseSunset;
-    private readonly IFileIO fileIO;
+    private readonly IFileSystem fileIO;
 
     public HealthcheckService(IHostApplicationLifetime lifetime, ILogger<HealthcheckService> logger, IOptions<HealthcheckSettings> settings,
-        IClock clock, ISunriseSunset sunriseSunset, IFileIO fileIO)
+        IClock clock, ISunriseSunset sunriseSunset, IFileSystem fileIO)
     {
         this.lifetime = lifetime;
         this.logger = logger;

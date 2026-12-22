@@ -82,7 +82,7 @@ public class HealthcheckServiceTests
     private static async Task<bool> RunHealthcheck(bool isUsable, bool isLight, DateTimeOffset? lastWriteTimeUtc)
     {
         const string healthCheckFile = "healthcheck";
-        var fileIO = Substitute.For<IFileIO>();
+        var fileIO = Substitute.For<IFileSystem>();
         fileIO.FileExists(healthCheckFile).Returns(lastWriteTimeUtc.HasValue);
         if (lastWriteTimeUtc.HasValue)
         {

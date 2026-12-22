@@ -1,4 +1,4 @@
-﻿internal class FileIO : IFileIO
+﻿internal class FileSystem : IFileSystem
 {
     public void DeleteFile(string path) => File.Delete(path);
 
