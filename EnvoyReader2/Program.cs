@@ -3,6 +3,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.CommandLine;
+using System.Reflection;
+
+var buildVersion = Assembly.GetExecutingAssembly()
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+Console.WriteLine($"Build: {buildVersion}");
 
 var hostBuilder = Host.CreateDefaultBuilder(args)
     .UseContentRoot(Utilities.GetStartupFolder())
