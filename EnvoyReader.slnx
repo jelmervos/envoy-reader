@@ -1,9 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path=".dockerignore" />
     <File Path=".gitignore" />
-    <File Path="dockerbuild.cmd" />
-    <File Path="Dockerfile" />
+    <File Path="EnvoyReader2/.dockerignore" />
     <File Path="LICENSE.txt" />
     <File Path="nuget.config" />
     <File Path="README.md" />
