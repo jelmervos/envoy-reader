@@ -67,11 +67,14 @@ internal class PvOutputWriter : IOutputWriter
         if (response.IsSuccessStatusCode)
         {
             logger.LogInformation("addstatus success: {ReasonPhrase}", response.ReasonPhrase);
+            return;
         }
-        else
-        {
-            var error = await response.Content.ReadAsStringAsync(cancellationToken);
-            logger.LogError("addstatus error ({StatusCode}): {Message}", response.StatusCode, error);
-        }
+
+        var error = await response.Content.ReadAsStringAsync(cancellationToken);
+        logger.LogError("addstatus error ({StatusCode}): {Message}", response.StatusCode, error);
+        throw new HttpRequestException(
+            $"PvOutput returned {(int)response.StatusCode} ({response.StatusCode}): {error}",
+            inner: null,
+            response.StatusCode);
     }
 }
